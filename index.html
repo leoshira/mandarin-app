@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>中国語マスター - Leo's Mandarin Learning</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+--bg:#0f1117;--surface:#1a1d27;--surface2:#242836;--surface3:#2e3344;
+--primary:#6c5ce7;--primary-light:#a29bfe;--primary-dark:#5a4bd1;
+--accent:#00cec9;--accent2:#fd79a8;--accent3:#fdcb6e;
+--text:#e8e8ee;--text2:#9ca3af;--text3:#6b7280;
+--success:#00b894;--danger:#e17055;--warning:#fdcb6e;
+--radius:12px;--radius-sm:8px;--shadow:0 4px 24px rgba(0,0,0,.3);
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','Hiragino Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+button{cursor:pointer;font-family:inherit;border:none;outline:none}
+input{font-family:inherit;outline:none;border:none}
+
+/* Nav */
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--surface3);display:flex;z-index:100;padding:4px 0 env(safe-area-inset-bottom)}
+.nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;background:none;color:var(--text3);font-size:.65rem;transition:.2s}
+.nav button.active{color:var(--primary-light)}
+.nav button .icon{font-size:1.4rem}
+
+/* Pages */
+.page{display:none;padding:16px 16px 80px;max-width:600px;margin:0 auto;animation:fadeIn .3s}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Header */
+.page-header{text-align:center;margin-bottom:20px;padding-top:8px}
+.page-header h1{font-size:1.5rem;margin-bottom:4px}
+.page-header p{color:var(--text2);font-size:.85rem}
+
+/* Cards */
+.card{background:var(--surface);border-radius:var(--radius);padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.card-btn{background:var(--surface2);border-radius:var(--radius);padding:20px 12px;text-align:center;transition:.2s;border:2px solid transparent}
+.card-btn:hover,.card-btn:active{border-color:var(--primary);transform:scale(.97)}
+.card-btn .icon{font-size:2rem;margin-bottom:8px;display:block}
+.card-btn .label{font-size:.85rem;color:var(--text)}
+.card-btn .sub{font-size:.7rem;color:var(--text3);margin-top:4px}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 20px;border-radius:var(--radius-sm);font-size:.9rem;font-weight:600;transition:.2s}
+.btn-primary{background:var(--primary);color:#fff}
+.btn-primary:hover{background:var(--primary-dark)}
+.btn-secondary{background:var(--surface3);color:var(--text)}
+.btn-success{background:var(--success);color:#fff}
+.btn-danger{background:var(--danger);color:#fff}
+.btn-accent{background:var(--accent);color:#111}
+.btn-full{width:100%;padding:14px}
+.btn-sm{padding:6px 12px;font-size:.8rem}
+.btn:disabled{opacity:.5;cursor:default}
+.btn-group{display:flex;gap:8px;flex-wrap:wrap}
+
+/* Progress bar */
+.progress{height:8px;background:var(--surface3);border-radius:4px;overflow:hidden;margin:8px 0}
+.progress .fill{height:100%;background:linear-gradient(90deg,var(--primary),var(--accent));border-radius:4px;transition:width .5s}
+
+/* Stats */
+.stat-row{display:flex;gap:8px;margin-bottom:12px}
+.stat{flex:1;background:var(--surface2);border-radius:var(--radius-sm);padding:12px;text-align:center}
+.stat .num{font-size:1.5rem;font-weight:700;color:var(--primary-light)}
+.stat .lbl{font-size:.7rem;color:var(--text3);margin-top:2px}
+
+/* Vocab list */
+.vocab-item{background:var(--surface2);border-radius:var(--radius-sm);padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:12px;cursor:pointer;transition:.15s}
+.vocab-item:active{transform:scale(.98)}
+.vocab-item .hanzi{font-size:1.4rem;font-weight:700;min-width:60px}
+.vocab-item .info{flex:1}
+.vocab-item .pinyin{color:var(--accent);font-size:.85rem}
+.vocab-item .jp{color:var(--text2);font-size:.8rem}
+.vocab-item .speak-btn{background:var(--surface3);width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+.vocab-item .srs-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* Category tabs */
+.cat-tabs{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;-webkit-overflow-scrolling:touch}
+.cat-tabs::-webkit-scrollbar{display:none}
+.cat-tab{padding:6px 14px;border-radius:20px;background:var(--surface2);color:var(--text2);font-size:.78rem;white-space:nowrap;transition:.2s;flex-shrink:0}
+.cat-tab.active{background:var(--primary);color:#fff}
+
+/* Quiz */
+.quiz-question{text-align:center;padding:24px 0}
+.quiz-question .big{font-size:2.5rem;font-weight:700;margin-bottom:8px}
+.quiz-question .hint{color:var(--text3);font-size:.85rem}
+.quiz-options{display:grid;gap:8px}
+.quiz-opt{background:var(--surface2);border:2px solid var(--surface3);border-radius:var(--radius-sm);padding:14px;font-size:1rem;text-align:left;transition:.2s;color:var(--text)}
+.quiz-opt:active{transform:scale(.98)}
+.quiz-opt.correct{border-color:var(--success);background:rgba(0,184,148,.15)}
+.quiz-opt.wrong{border-color:var(--danger);background:rgba(225,112,85,.15)}
+.quiz-opt:disabled{cursor:default}
+.quiz-input{width:100%;padding:14px;background:var(--surface2);border:2px solid var(--surface3);border-radius:var(--radius-sm);color:var(--text);font-size:1.1rem;text-align:center}
+.quiz-input:focus{border-color:var(--primary)}
+.quiz-result{text-align:center;padding:8px;margin-top:8px;border-radius:var(--radius-sm);font-size:.9rem}
+.quiz-result.ok{background:rgba(0,184,148,.15);color:var(--success)}
+.quiz-result.ng{background:rgba(225,112,85,.15);color:var(--danger)}
+.quiz-score{text-align:center;padding:30px;font-size:1.2rem}
+.quiz-score .big{font-size:3rem;font-weight:700;color:var(--primary-light)}
+
+/* Tone */
+.tone-card{background:var(--surface2);border-radius:var(--radius);padding:20px;margin-bottom:12px;text-align:center}
+.tone-card .tone-char{font-size:3rem;font-weight:700;margin-bottom:4px}
+.tone-card .tone-name{color:var(--accent);font-size:.9rem;margin-bottom:4px}
+.tone-card .tone-desc{color:var(--text2);font-size:.8rem;margin-bottom:10px}
+.tone-card .tone-visual{font-size:2rem;margin-bottom:8px}
+
+/* Settings */
+.setting-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--surface3)}
+.setting-row:last-child{border:none}
+.setting-label{font-size:.9rem}
+.setting-label small{display:block;color:var(--text3);font-size:.75rem}
+.setting-input{width:60px;padding:6px;background:var(--surface2);border-radius:var(--radius-sm);color:var(--text);text-align:center;font-size:.9rem;border:1px solid var(--surface3)}
+
+/* Speaking */
+.mic-btn{width:80px;height:80px;border-radius:50%;background:var(--danger);color:#fff;font-size:2rem;display:flex;align-items:center;justify-content:center;margin:16px auto;transition:.2s;position:relative}
+.mic-btn.listening{animation:pulse 1.5s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(225,112,85,.4)}50%{box-shadow:0 0 0 16px rgba(225,112,85,0)}}
+.speech-result{text-align:center;padding:16px;margin:8px 0;background:var(--surface2);border-radius:var(--radius-sm);font-size:1.1rem;min-height:52px}
+
+/* Streak flame */
+.streak-display{display:flex;align-items:center;justify-content:center;gap:8px;font-size:1.2rem;margin:8px 0}
+.streak-display .flame{font-size:1.8rem}
+
+/* Modal */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:center;justify-content:center;padding:16px}
+.modal-overlay.active{display:flex}
+.modal{background:var(--surface);border-radius:var(--radius);padding:24px;max-width:400px;width:100%;max-height:80vh;overflow-y:auto}
+.modal h2{margin-bottom:12px;font-size:1.2rem}
+
+/* Misc */
+.tag{display:inline-block;padding:2px 8px;border-radius:10px;font-size:.7rem;font-weight:600}
+.tag-new{background:rgba(108,92,231,.2);color:var(--primary-light)}
+.tag-learning{background:rgba(253,203,110,.2);color:var(--warning)}
+.tag-mastered{background:rgba(0,184,148,.2);color:var(--success)}
+.empty-state{text-align:center;padding:40px 20px;color:var(--text3)}
+.empty-state .icon{font-size:3rem;margin-bottom:12px}
+.divider{height:1px;background:var(--surface3);margin:16px 0}
+.text-center{text-align:center}
+.mt-8{margin-top:8px}.mt-16{margin-top:16px}.mb-8{margin-bottom:8px}.mb-16{margin-bottom:16px}
+
+/* Responsive */
+@media(min-width:768px){
+  .nav{top:0;bottom:auto;border-top:none;border-bottom:1px solid var(--surface3);padding:0}
+  .nav button{padding:12px 4px}
+  .page{padding:80px 16px 32px}
+}
+</style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav class="nav">
+  <button onclick="showPage('home')" id="nav-home" class="active"><span class="icon">🏠</span>ホーム</button>
+  <button onclick="showPage('vocab')" id="nav-vocab"><span class="icon">📚</span>単語</button>
+  <button onclick="showPage('quiz')" id="nav-quiz"><span class="icon">🎯</span>クイズ</button>
+  <button onclick="showPage('tone')" id="nav-tone"><span class="icon">🎵</span>声調</button>
+  <button onclick="showPage('settings')" id="nav-settings"><span class="icon">⚙️</span>設定</button>
+</nav>
+
+<!-- Home Page -->
+<div class="page active" id="page-home">
+  <div class="page-header">
+    <h1>🇨🇳 中国語マスター</h1>
+    <p>毎日の中国語学習</p>
+  </div>
+
+  <div id="streak-card" class="card">
+    <div class="streak-display"><span class="flame">🔥</span><span id="streak-num">0</span>日連続</div>
+    <div style="text-align:center;color:var(--text3);font-size:.8rem">今日の目標: <span id="daily-progress">0</span>/<span id="daily-target">10</span></div>
+    <div class="progress"><div class="fill" id="daily-fill" style="width:0%"></div></div>
+  </div>
+
+  <div class="stat-row">
+    <div class="stat"><div class="num" id="stat-mastered">0</div><div class="lbl">習得済み</div></div>
+    <div class="stat"><div class="num" id="stat-learning">0</div><div class="lbl">学習中</div></div>
+    <div class="stat"><div class="num" id="stat-total">0</div><div class="lbl">総単語数</div></div>
+  </div>
+
+  <div class="card-grid">
+    <button class="card-btn" onclick="startQuickQuiz()"><span class="icon">⚡</span><span class="label">クイッククイズ</span><span class="sub">復習が必要な単語</span></button>
+    <button class="card-btn" onclick="showPage('vocab')"><span class="icon">📖</span><span class="label">単語帳</span><span class="sub">カテゴリ別</span></button>
+    <button class="card-btn" onclick="startSpeaking()"><span class="icon">🎤</span><span class="label">発音練習</span><span class="sub">スピーキング</span></button>
+    <button class="card-btn" onclick="showPage('tone')"><span class="icon">🎵</span><span class="label">声調練習</span><span class="sub">四声マスター</span></button>
+  </div>
+
+  <div class="card mt-16">
+    <h3 style="margin-bottom:8px;font-size:.9rem">📊 学習レベル分布</h3>
+    <div id="level-chart"></div>
+  </div>
+</div>
+
+<!-- Vocab Page -->
+<div class="page" id="page-vocab">
+  <div class="page-header"><h1>📚 単語帳</h1><p>カテゴリ別に学習</p></div>
+  <div class="cat-tabs" id="cat-tabs"></div>
+  <div id="vocab-search" style="margin-bottom:12px">
+    <input type="text" class="quiz-input" placeholder="🔍 検索..." id="search-input" oninput="filterVocab()" style="font-size:.85rem;text-align:left;padding:10px 14px">
+  </div>
+  <div id="vocab-list"></div>
+</div>
+
+<!-- Quiz Page -->
+<div class="page" id="page-quiz">
+  <div class="page-header"><h1>🎯 クイズ</h1><p>知識をテストしよう</p></div>
+  <div id="quiz-menu">
+    <div class="card-grid">
+      <button class="card-btn" onclick="startQuiz('listening')"><span class="icon">👂</span><span class="label">リスニング</span><span class="sub">音声を聞いて回答</span></button>
+      <button class="card-btn" onclick="startQuiz('pinyin')"><span class="icon">📝</span><span class="label">ピンイン</span><span class="sub">漢字→ピンイン</span></button>
+      <button class="card-btn" onclick="startQuiz('translation')"><span class="icon">🔄</span><span class="label">翻訳</span><span class="sub">日本語→中国語</span></button>
+      <button class="card-btn" onclick="startQuiz('speaking')"><span class="icon">🎤</span><span class="label">スピーキング</span><span class="sub">発音チェック</span></button>
+    </div>
+    <div class="card mt-16">
+      <h3 style="margin-bottom:8px;font-size:.9rem">クイズ設定</h3>
+      <div class="setting-row">
+        <span class="setting-label">問題数</span>
+        <input type="number" class="setting-input" id="quiz-count" value="10" min="5" max="50">
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">カテゴリ<small>全てまたは選択</small></span>
+        <select id="quiz-cat" style="padding:6px;background:var(--surface2);color:var(--text);border-radius:var(--radius-sm);border:1px solid var(--surface3)">
+          <option value="all">全て</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span class="setting-label">復習優先<small>SRSで復習が必要な単語を優先</small></span>
+        <input type="checkbox" id="quiz-srs" checked>
+      </div>
+    </div>
+  </div>
+  <div id="quiz-area" style="display:none"></div>
+</div>
+
+<!-- Tone Page -->
+<div class="page" id="page-tone">
+  <div class="page-header"><h1>🎵 声調練習</h1><p>四声をマスターしよう</p></div>
+  <div id="tone-content"></div>
+</div>
+
+<!-- Settings Page -->
+<div class="page" id="page-settings">
+  <div class="page-header"><h1>⚙️ 設定</h1></div>
+  <div class="card">
+    <div class="setting-row">
+      <span class="setting-label">1日の目標単語数</span>
+      <input type="number" class="setting-input" id="set-daily-goal" value="10" min="1" max="100" onchange="saveSetting('dailyGoal',this.value)">
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">音声速度<small>0.5〜1.5</small></span>
+      <input type="number" class="setting-input" id="set-speech-rate" value="0.8" min="0.5" max="1.5" step="0.1" onchange="saveSetting('speechRate',this.value)">
+    </div>
+    <div class="setting-row">
+      <span class="setting-label">自動再生<small>単語表示時に自動で音声再生</small></span>
+      <input type="checkbox" id="set-autoplay" onchange="saveSetting('autoplay',this.checked)">
+    </div>
+  </div>
+  <div class="card mt-16">
+    <h3 style="margin-bottom:12px;font-size:.9rem">📊 学習統計</h3>
+    <div id="stats-detail"></div>
+  </div>
+  <div class="card mt-16">
+    <h3 style="margin-bottom:12px;font-size:.9rem;color:var(--danger)">⚠️ データ管理</h3>
+    <button class="btn btn-danger btn-full" onclick="if(confirm('全ての学習データをリセットしますか？')){localStorage.clear();location.reload()}">全データリセット</button>
+  </div>
+</div>
+
+<!-- Word Detail Modal -->
+<div class="modal-overlay" id="word-modal">
+  <div class="modal" id="word-modal-content"></div>
+</div>
+
+<script>
+// ========== VOCABULARY DATA ==========
+const VOCAB = [
+  // Greetings 挨拶
+  {id:1,cat:"greetings",hz:"你好",py:"nǐ hǎo",jp:"こんにちは",ex:"你好，很高兴认识你。",expy:"nǐ hǎo, hěn gāoxìng rènshi nǐ.",exjp:"こんにちは、お会いできて嬉しいです。"},
+  {id:2,cat:"greetings",hz:"早上好",py:"zǎoshang hǎo",jp:"おはようございます",ex:"早上好，今天天气真好。",expy:"zǎoshang hǎo, jīntiān tiānqì zhēn hǎo.",exjp:"おはよう、今日はいい天気ですね。"},
+  {id:3,cat:"greetings",hz:"晚上好",py:"wǎnshang hǎo",jp:"こんばんは",ex:"晚上好，吃饭了吗？",expy:"wǎnshang hǎo, chīfàn le ma?",exjp:"こんばんは、ご飯食べましたか？"},
+  {id:4,cat:"greetings",hz:"再见",py:"zàijiàn",jp:"さようなら",ex:"明天见，再见！",expy:"míngtiān jiàn, zàijiàn!",exjp:"また明日、さようなら！"},
+  {id:5,cat:"greetings",hz:"谢谢",py:"xièxie",jp:"ありがとう",ex:"非常谢谢你的帮助。",expy:"fēicháng xièxie nǐ de bāngzhù.",exjp:"助けてくれて本当にありがとう。"},
+  {id:6,cat:"greetings",hz:"不客气",py:"bú kèqi",jp:"どういたしまして",ex:"不客气，这是应该的。",expy:"bú kèqi, zhè shì yīnggāi de.",exjp:"どういたしまして、当然のことです。"},
+  {id:7,cat:"greetings",hz:"对不起",py:"duìbuqǐ",jp:"すみません",ex:"对不起，我迟到了。",expy:"duìbuqǐ, wǒ chídào le.",exjp:"すみません、遅刻しました。"},
+  {id:8,cat:"greetings",hz:"没关系",py:"méi guānxi",jp:"大丈夫です",ex:"没关系，不用担心。",expy:"méi guānxi, bùyòng dānxīn.",exjp:"大丈夫、心配しないで。"},
+  {id:9,cat:"greetings",hz:"请",py:"qǐng",jp:"どうぞ/ください",ex:"请坐，请喝茶。",expy:"qǐng zuò, qǐng hē chá.",exjp:"どうぞお座りください、お茶をどうぞ。"},
+  {id:10,cat:"greetings",hz:"你好吗",py:"nǐ hǎo ma",jp:"お元気ですか",ex:"你好吗？最近怎么样？",expy:"nǐ hǎo ma? zuìjìn zěnmeyàng?",exjp:"お元気ですか？最近どうですか？"},
+  {id:11,cat:"greetings",hz:"很高兴认识你",py:"hěn gāoxìng rènshi nǐ",jp:"お会いできて嬉しいです",ex:"你好，很高兴认识你。",expy:"nǐ hǎo, hěn gāoxìng rènshi nǐ.",exjp:"こんにちは、お会いできて嬉しいです。"},
+  {id:12,cat:"greetings",hz:"欢迎",py:"huānyíng",jp:"ようこそ",ex:"欢迎来到中国！",expy:"huānyíng lái dào zhōngguó!",exjp:"中国へようこそ！"},
+  {id:13,cat:"greetings",hz:"拜拜",py:"bàibài",jp:"バイバイ",ex:"好的，拜拜！",expy:"hǎo de, bàibài!",exjp:"じゃあ、バイバイ！"},
+  {id:14,cat:"greetings",hz:"晚安",py:"wǎn'ān",jp:"おやすみなさい",ex:"太晚了，晚安。",expy:"tài wǎn le, wǎn'ān.",exjp:"もう遅いから、おやすみ。"},
+  {id:15,cat:"greetings",hz:"你叫什么名字",py:"nǐ jiào shénme míngzi",jp:"お名前は何ですか",ex:"请问，你叫什么名字？",expy:"qǐngwèn, nǐ jiào shénme míngzi?",exjp:"すみません、お名前は？"},
+  {id:16,cat:"greetings",hz:"我叫",py:"wǒ jiào",jp:"私の名前は～です",ex:"我叫Leo，是日本人。",expy:"wǒ jiào Leo, shì rìběn rén.",exjp:"私はLeoです、日本人です。"},
+  {id:17,cat:"greetings",hz:"好久不见",py:"hǎojiǔ bújiàn",jp:"お久しぶり",ex:"好久不见，你还好吗？",expy:"hǎojiǔ bújiàn, nǐ hái hǎo ma?",exjp:"久しぶり、元気だった？"},
+
+  // Numbers 数字
+  {id:18,cat:"numbers",hz:"一",py:"yī",jp:"一/1",ex:"我要一杯咖啡。",expy:"wǒ yào yī bēi kāfēi.",exjp:"コーヒーを一杯ください。"},
+  {id:19,cat:"numbers",hz:"二",py:"èr",jp:"二/2",ex:"我有两个孩子。",expy:"wǒ yǒu liǎng gè háizi.",exjp:"子供が二人います。"},
+  {id:20,cat:"numbers",hz:"三",py:"sān",jp:"三/3",ex:"三点钟见面。",expy:"sān diǎn zhōng jiànmiàn.",exjp:"3時に会いましょう。"},
+  {id:21,cat:"numbers",hz:"四",py:"sì",jp:"四/4",ex:"一年有四个季节。",expy:"yī nián yǒu sì gè jìjié.",exjp:"1年には4つの季節があります。"},
+  {id:22,cat:"numbers",hz:"五",py:"wǔ",jp:"五/5",ex:"五分钟就到了。",expy:"wǔ fēnzhōng jiù dào le.",exjp:"5分で着きます。"},
+  {id:23,cat:"numbers",hz:"六",py:"liù",jp:"六/6",ex:"我六点起床。",expy:"wǒ liù diǎn qǐchuáng.",exjp:"6時に起きます。"},
+  {id:24,cat:"numbers",hz:"七",py:"qī",jp:"七/7",ex:"一个星期有七天。",expy:"yī gè xīngqī yǒu qī tiān.",exjp:"1週間は7日です。"},
+  {id:25,cat:"numbers",hz:"八",py:"bā",jp:"八/8",ex:"八月是夏天。",expy:"bā yuè shì xiàtiān.",exjp:"8月は夏です。"},
+  {id:26,cat:"numbers",hz:"九",py:"jiǔ",jp:"九/9",ex:"九九乘法表。",expy:"jiǔ jiǔ chéngfǎ biǎo.",exjp:"九九の掛け算表。"},
+  {id:27,cat:"numbers",hz:"十",py:"shí",jp:"十/10",ex:"十个人来参加。",expy:"shí gè rén lái cānjiā.",exjp:"10人が参加しました。"},
+  {id:28,cat:"numbers",hz:"百",py:"bǎi",jp:"百/100",ex:"这个一百块。",expy:"zhège yī bǎi kuài.",exjp:"これは100元です。"},
+  {id:29,cat:"numbers",hz:"千",py:"qiān",jp:"千/1000",ex:"一千日元等于多少人民币？",expy:"yī qiān rìyuán děngyú duōshao rénmínbì?",exjp:"千円は人民元でいくら？"},
+  {id:30,cat:"numbers",hz:"万",py:"wàn",jp:"万/10000",ex:"东京有一千万人。",expy:"dōngjīng yǒu yī qiān wàn rén.",exjp:"東京には1000万人います。"},
+  {id:31,cat:"numbers",hz:"零",py:"líng",jp:"ゼロ/0",ex:"今天零下五度。",expy:"jīntiān líng xià wǔ dù.",exjp:"今日は氷点下5度です。"},
+  {id:32,cat:"numbers",hz:"多少钱",py:"duōshao qián",jp:"いくらですか",ex:"这个多少钱？",expy:"zhège duōshao qián?",exjp:"これはいくらですか？"},
+  {id:33,cat:"numbers",hz:"第一",py:"dì yī",jp:"一番目/最初",ex:"他是第一名。",expy:"tā shì dì yī míng.",exjp:"彼は1位です。"},
+
+  // Food 食べ物
+  {id:34,cat:"food",hz:"吃饭",py:"chīfàn",jp:"ご飯を食べる",ex:"我们一起吃饭吧。",expy:"wǒmen yīqǐ chīfàn ba.",exjp:"一緒にご飯を食べましょう。"},
+  {id:35,cat:"food",hz:"喝水",py:"hē shuǐ",jp:"水を飲む",ex:"多喝水对身体好。",expy:"duō hē shuǐ duì shēntǐ hǎo.",exjp:"水をたくさん飲むのは体にいい。"},
+  {id:36,cat:"food",hz:"米饭",py:"mǐfàn",jp:"ご飯",ex:"我要一碗米饭。",expy:"wǒ yào yī wǎn mǐfàn.",exjp:"ご飯を一杯ください。"},
+  {id:37,cat:"food",hz:"面条",py:"miàntiáo",jp:"麺",ex:"我喜欢吃面条。",expy:"wǒ xǐhuan chī miàntiáo.",exjp:"私は麺が好きです。"},
+  {id:38,cat:"food",hz:"饺子",py:"jiǎozi",jp:"餃子",ex:"妈妈包的饺子最好吃。",expy:"māma bāo de jiǎozi zuì hǎochī.",exjp:"お母さんの作った餃子が一番おいしい。"},
+  {id:39,cat:"food",hz:"茶",py:"chá",jp:"お茶",ex:"请喝茶。",expy:"qǐng hē chá.",exjp:"お茶をどうぞ。"},
+  {id:40,cat:"food",hz:"咖啡",py:"kāfēi",jp:"コーヒー",ex:"我每天喝咖啡。",expy:"wǒ měitiān hē kāfēi.",exjp:"毎日コーヒーを飲みます。"},
+  {id:41,cat:"food",hz:"啤酒",py:"píjiǔ",jp:"ビール",ex:"来一瓶啤酒。",expy:"lái yī píng píjiǔ.",exjp:"ビール一本ください。"},
+  {id:42,cat:"food",hz:"好吃",py:"hǎochī",jp:"おいしい",ex:"这个菜很好吃！",expy:"zhège cài hěn hǎochī!",exjp:"この料理はとてもおいしい！"},
+  {id:43,cat:"food",hz:"菜单",py:"càidān",jp:"メニュー",ex:"请给我菜单。",expy:"qǐng gěi wǒ càidān.",exjp:"メニューをください。"},
+  {id:44,cat:"food",hz:"买单",py:"mǎidān",jp:"お会計",ex:"服务员，买单！",expy:"fúwùyuán, mǎidān!",exjp:"すみません、お会計お願いします！"},
+  {id:45,cat:"food",hz:"鸡肉",py:"jīròu",jp:"鶏肉",ex:"我不吃鸡肉。",expy:"wǒ bù chī jīròu.",exjp:"鶏肉は食べません。"},
+  {id:46,cat:"food",hz:"猪肉",py:"zhūròu",jp:"豚肉",ex:"红烧猪肉很好吃。",expy:"hóngshāo zhūròu hěn hǎochī.",exjp:"豚の角煮はおいしい。"},
+  {id:47,cat:"food",hz:"牛肉",py:"niúròu",jp:"牛肉",ex:"我要牛肉面。",expy:"wǒ yào niúròu miàn.",exjp:"牛肉麺をください。"},
+  {id:48,cat:"food",hz:"鱼",py:"yú",jp:"魚",ex:"日本人喜欢吃鱼。",expy:"rìběn rén xǐhuan chī yú.",exjp:"日本人は魚を食べるのが好きです。"},
+  {id:49,cat:"food",hz:"蔬菜",py:"shūcài",jp:"野菜",ex:"多吃蔬菜身体好。",expy:"duō chī shūcài shēntǐ hǎo.",exjp:"野菜をたくさん食べると体にいい。"},
+  {id:50,cat:"food",hz:"水果",py:"shuǐguǒ",jp:"果物",ex:"你喜欢什么水果？",expy:"nǐ xǐhuan shénme shuǐguǒ?",exjp:"何の果物が好きですか？"},
+  {id:51,cat:"food",hz:"辣",py:"là",jp:"辛い",ex:"四川菜很辣。",expy:"sìchuān cài hěn là.",exjp:"四川料理はとても辛い。"},
+  {id:52,cat:"food",hz:"甜",py:"tián",jp:"甘い",ex:"这个蛋糕太甜了。",expy:"zhège dàngāo tài tián le.",exjp:"このケーキは甘すぎる。"},
+
+  // Travel 旅行
+  {id:53,cat:"travel",hz:"飞机",py:"fēijī",jp:"飛行機",ex:"我坐飞机去中国。",expy:"wǒ zuò fēijī qù zhōngguó.",exjp:"飛行機で中国に行きます。"},
+  {id:54,cat:"travel",hz:"火车",py:"huǒchē",jp:"電車/列車",ex:"坐火车去上海。",expy:"zuò huǒchē qù shànghǎi.",exjp:"電車で上海に行きます。"},
+  {id:55,cat:"travel",hz:"出租车",py:"chūzūchē",jp:"タクシー",ex:"请帮我叫出租车。",expy:"qǐng bāng wǒ jiào chūzūchē.",exjp:"タクシーを呼んでください。"},
+  {id:56,cat:"travel",hz:"地铁",py:"dìtiě",jp:"地下鉄",ex:"坐地铁最方便。",expy:"zuò dìtiě zuì fāngbiàn.",exjp:"地下鉄が一番便利です。"},
+  {id:57,cat:"travel",hz:"酒店",py:"jiǔdiàn",jp:"ホテル",ex:"我订了一个酒店。",expy:"wǒ dìng le yī gè jiǔdiàn.",exjp:"ホテルを予約しました。"},
+  {id:58,cat:"travel",hz:"机场",py:"jīchǎng",jp:"空港",ex:"去机场要多长时间？",expy:"qù jīchǎng yào duō cháng shíjiān?",exjp:"空港までどのくらいかかりますか？"},
+  {id:59,cat:"travel",hz:"护照",py:"hùzhào",jp:"パスポート",ex:"请出示护照。",expy:"qǐng chūshì hùzhào.",exjp:"パスポートを見せてください。"},
+  {id:60,cat:"travel",hz:"签证",py:"qiānzhèng",jp:"ビザ",ex:"我需要签证吗？",expy:"wǒ xūyào qiānzhèng ma?",exjp:"ビザは必要ですか？"},
+  {id:61,cat:"travel",hz:"地图",py:"dìtú",jp:"地図",ex:"你有地图吗？",expy:"nǐ yǒu dìtú ma?",exjp:"地図はありますか？"},
+  {id:62,cat:"travel",hz:"厕所",py:"cèsuǒ",jp:"トイレ",ex:"厕所在哪里？",expy:"cèsuǒ zài nǎlǐ?",exjp:"トイレはどこですか？"},
+  {id:63,cat:"travel",hz:"在哪里",py:"zài nǎlǐ",jp:"どこにありますか",ex:"请问，银行在哪里？",expy:"qǐngwèn, yínháng zài nǎlǐ?",exjp:"すみません、銀行はどこですか？"},
+  {id:64,cat:"travel",hz:"左",py:"zuǒ",jp:"左",ex:"往左拐。",expy:"wǎng zuǒ guǎi.",exjp:"左に曲がって。"},
+  {id:65,cat:"travel",hz:"右",py:"yòu",jp:"右",ex:"在右边。",expy:"zài yòubiān.",exjp:"右側にあります。"},
+  {id:66,cat:"travel",hz:"直走",py:"zhí zǒu",jp:"まっすぐ",ex:"一直走就到了。",expy:"yīzhí zǒu jiù dào le.",exjp:"まっすぐ行けば着きます。"},
+  {id:67,cat:"travel",hz:"旅游",py:"lǚyóu",jp:"旅行する",ex:"我喜欢旅游。",expy:"wǒ xǐhuan lǚyóu.",exjp:"旅行が好きです。"},
+  {id:68,cat:"travel",hz:"行李",py:"xíngli",jp:"荷物",ex:"我的行李在哪里？",expy:"wǒ de xíngli zài nǎlǐ?",exjp:"私の荷物はどこですか？"},
+
+  // Daily Life 日常生活
+  {id:69,cat:"daily",hz:"今天",py:"jīntiān",jp:"今日",ex:"今天星期几？",expy:"jīntiān xīngqī jǐ?",exjp:"今日は何曜日ですか？"},
+  {id:70,cat:"daily",hz:"明天",py:"míngtiān",jp:"明日",ex:"明天见！",expy:"míngtiān jiàn!",exjp:"また明日！"},
+  {id:71,cat:"daily",hz:"昨天",py:"zuótiān",jp:"昨日",ex:"昨天下雨了。",expy:"zuótiān xià yǔ le.",exjp:"昨日雨が降りました。"},
+  {id:72,cat:"daily",hz:"工作",py:"gōngzuò",jp:"仕事/働く",ex:"我每天工作八个小时。",expy:"wǒ měitiān gōngzuò bā gè xiǎoshí.",exjp:"毎日8時間働きます。"},
+  {id:73,cat:"daily",hz:"学习",py:"xuéxí",jp:"勉強する",ex:"我在学习中文。",expy:"wǒ zài xuéxí zhōngwén.",exjp:"中国語を勉強しています。"},
+  {id:74,cat:"daily",hz:"睡觉",py:"shuìjiào",jp:"寝る",ex:"我十一点睡觉。",expy:"wǒ shíyī diǎn shuìjiào.",exjp:"11時に寝ます。"},
+  {id:75,cat:"daily",hz:"起床",py:"qǐchuáng",jp:"起きる",ex:"我早上七点起床。",expy:"wǒ zǎoshang qī diǎn qǐchuáng.",exjp:"朝7時に起きます。"},
+  {id:76,cat:"daily",hz:"天气",py:"tiānqì",jp:"天気",ex:"今天天气怎么样？",expy:"jīntiān tiānqì zěnmeyàng?",exjp:"今日の天気はどうですか？"},
+  {id:77,cat:"daily",hz:"热",py:"rè",jp:"暑い",ex:"今天很热。",expy:"jīntiān hěn rè.",exjp:"今日はとても暑い。"},
+  {id:78,cat:"daily",hz:"冷",py:"lěng",jp:"寒い",ex:"冬天很冷。",expy:"dōngtiān hěn lěng.",exjp:"冬はとても寒い。"},
+  {id:79,cat:"daily",hz:"喜欢",py:"xǐhuan",jp:"好き",ex:"我喜欢日本料理。",expy:"wǒ xǐhuan rìběn liàolǐ.",exjp:"日本料理が好きです。"},
+  {id:80,cat:"daily",hz:"想",py:"xiǎng",jp:"〜したい/思う",ex:"我想去中国。",expy:"wǒ xiǎng qù zhōngguó.",exjp:"中国に行きたいです。"},
+  {id:81,cat:"daily",hz:"知道",py:"zhīdào",jp:"知っている",ex:"我不知道。",expy:"wǒ bù zhīdào.",exjp:"知りません。"},
+  {id:82,cat:"daily",hz:"可以",py:"kěyǐ",jp:"〜してもいい/できる",ex:"可以帮我吗？",expy:"kěyǐ bāng wǒ ma?",exjp:"手伝ってもらえますか？"},
+  {id:83,cat:"daily",hz:"电话",py:"diànhuà",jp:"電話",ex:"你的电话号码是多少？",expy:"nǐ de diànhuà hàomǎ shì duōshao?",exjp:"電話番号は何番ですか？"},
+  {id:84,cat:"daily",hz:"朋友",py:"péngyou",jp:"友達",ex:"他是我的好朋友。",expy:"tā shì wǒ de hǎo péngyou.",exjp:"彼は親友です。"},
+  {id:85,cat:"daily",hz:"家",py:"jiā",jp:"家",ex:"我想回家。",expy:"wǒ xiǎng huí jiā.",exjp:"家に帰りたい。"},
+  {id:86,cat:"daily",hz:"医院",py:"yīyuàn",jp:"病院",ex:"我要去医院。",expy:"wǒ yào qù yīyuàn.",exjp:"病院に行かなければなりません。"},
+  {id:87,cat:"daily",hz:"身体",py:"shēntǐ",jp:"体",ex:"注意身体。",expy:"zhùyì shēntǐ.",exjp:"体に気をつけて。"},
+  {id:88,cat:"daily",hz:"开心",py:"kāixīn",jp:"嬉しい/楽しい",ex:"今天很开心！",expy:"jīntiān hěn kāixīn!",exjp:"今日はとても楽しかった！"},
+  {id:89,cat:"daily",hz:"累",py:"lèi",jp:"疲れた",ex:"工作一天很累。",expy:"gōngzuò yī tiān hěn lèi.",exjp:"1日働いてとても疲れた。"},
+  {id:90,cat:"daily",hz:"忙",py:"máng",jp:"忙しい",ex:"最近很忙。",expy:"zuìjìn hěn máng.",exjp:"最近忙しいです。"},
+  {id:91,cat:"daily",hz:"时间",py:"shíjiān",jp:"時間",ex:"你有时间吗？",expy:"nǐ yǒu shíjiān ma?",exjp:"時間ありますか？"},
+  {id:92,cat:"daily",hz:"现在",py:"xiànzài",jp:"今",ex:"现在几点了？",expy:"xiànzài jǐ diǎn le?",exjp:"今何時ですか？"},
+  {id:93,cat:"daily",hz:"等一下",py:"děng yīxià",jp:"ちょっと待って",ex:"请等一下。",expy:"qǐng děng yīxià.",exjp:"少々お待ちください。"},
+  {id:94,cat:"daily",hz:"没有",py:"méiyǒu",jp:"ない/持っていない",ex:"我没有现金。",expy:"wǒ méiyǒu xiànjīn.",exjp:"現金を持っていません。"},
+  {id:95,cat:"daily",hz:"手机",py:"shǒujī",jp:"スマホ/携帯",ex:"我的手机没电了。",expy:"wǒ de shǒujī méi diàn le.",exjp:"スマホの充電が切れた。"},
+
+  // Business ビジネス
+  {id:96,cat:"business",hz:"公司",py:"gōngsī",jp:"会社",ex:"你在哪个公司工作？",expy:"nǐ zài nǎge gōngsī gōngzuò?",exjp:"どの会社で働いていますか？"},
+  {id:97,cat:"business",hz:"会议",py:"huìyì",jp:"会議",ex:"下午有一个会议。",expy:"xiàwǔ yǒu yī gè huìyì.",exjp:"午後に会議があります。"},
+  {id:98,cat:"business",hz:"合作",py:"hézuò",jp:"協力/提携",ex:"希望我们能合作。",expy:"xīwàng wǒmen néng hézuò.",exjp:"提携できることを願っています。"},
+  {id:99,cat:"business",hz:"项目",py:"xiàngmù",jp:"プロジェクト",ex:"这个项目很重要。",expy:"zhège xiàngmù hěn zhòngyào.",exjp:"このプロジェクトはとても重要です。"},
+  {id:100,cat:"business",hz:"客户",py:"kèhù",jp:"顧客",ex:"客户很满意。",expy:"kèhù hěn mǎnyì.",exjp:"顧客はとても満足しています。"},
+  {id:101,cat:"business",hz:"名片",py:"míngpiàn",jp:"名刺",ex:"这是我的名片。",expy:"zhè shì wǒ de míngpiàn.",exjp:"これは私の名刺です。"},
+  {id:102,cat:"business",hz:"邮件",py:"yóujiàn",jp:"メール",ex:"我发邮件给你。",expy:"wǒ fā yóujiàn gěi nǐ.",exjp:"メールを送ります。"},
+  {id:103,cat:"business",hz:"经理",py:"jīnglǐ",jp:"マネージャー",ex:"经理同意了。",expy:"jīnglǐ tóngyì le.",exjp:"マネージャーが同意しました。"},
+  {id:104,cat:"business",hz:"报告",py:"bàogào",jp:"レポート/報告",ex:"请提交报告。",expy:"qǐng tíjiāo bàogào.",exjp:"レポートを提出してください。"},
+  {id:105,cat:"business",hz:"合同",py:"hétong",jp:"契約",ex:"签合同了吗？",expy:"qiān hétong le ma?",exjp:"契約しましたか？"},
+  {id:106,cat:"business",hz:"价格",py:"jiàgé",jp:"価格",ex:"价格可以商量。",expy:"jiàgé kěyǐ shāngliáng.",exjp:"価格は交渉可能です。"},
+  {id:107,cat:"business",hz:"市场",py:"shìchǎng",jp:"市場/マーケット",ex:"中国市场很大。",expy:"zhōngguó shìchǎng hěn dà.",exjp:"中国市場はとても大きい。"},
+  {id:108,cat:"business",hz:"投资",py:"tóuzī",jp:"投資",ex:"这是一个好的投资。",expy:"zhè shì yī gè hǎo de tóuzī.",exjp:"これはいい投資です。"},
+  {id:109,cat:"business",hz:"利润",py:"lìrùn",jp:"利益",ex:"利润增长了百分之十。",expy:"lìrùn zēngzhǎng le bǎi fēn zhī shí.",exjp:"利益が10%増加しました。"},
+  {id:110,cat:"business",hz:"成功",py:"chénggōng",jp:"成功",ex:"祝你成功！",expy:"zhù nǐ chénggōng!",exjp:"成功を祈ります！"},
+  {id:111,cat:"business",hz:"竞争",py:"jìngzhēng",jp:"競争",ex:"竞争很激烈。",expy:"jìngzhēng hěn jīliè.",exjp:"競争がとても激しい。"},
+  {id:112,cat:"business",hz:"发展",py:"fāzhǎn",jp:"発展",ex:"公司发展很快。",expy:"gōngsī fāzhǎn hěn kuài.",exjp:"会社の発展が速い。"},
+  {id:113,cat:"business",hz:"计划",py:"jìhuà",jp:"計画",ex:"明年的计划是什么？",expy:"míngnián de jìhuà shì shénme?",exjp:"来年の計画は何ですか？"},
+];
+
+const CATEGORIES = {
+  all:{name:"全て",icon:"📋"},
+  greetings:{name:"挨拶",icon:"👋"},
+  numbers:{name:"数字",icon:"🔢"},
+  food:{name:"食べ物",icon:"🍜"},
+  travel:{name:"旅行",icon:"✈️"},
+  daily:{name:"日常",icon:"🏠"},
+  business:{name:"ビジネス",icon:"💼"}
+};
+
+const TONES = [
+  {num:1,name:"第一声（陰平）",mark:"ā",desc:"高くて平らな音。高い音をそのまま保つ。",visual:"— →",chars:["妈 mā","他 tā","天 tiān","书 shū","吃 chī"],color:"#6c5ce7"},
+  {num:2,name:"第二声（陽平）",mark:"á",desc:"低い音から高い音へ上がる。質問する時の語尾のように。",visual:"／ ↗",chars:["麻 má","人 rén","来 lái","学 xué","鱼 yú"],color:"#00cec9"},
+  {num:3,name:"第三声（上声）",mark:"ǎ",desc:"低く下がってから少し上がる。V字型の音。",visual:"∨ ↘↗",chars:["马 mǎ","你 nǐ","好 hǎo","水 shuǐ","我 wǒ"],color:"#fdcb6e"},
+  {num:4,name:"第四声（去声）",mark:"à",desc:"高い音から一気に下がる。怒った時の「ダメ！」のように。",visual:"＼ ↘",chars:["骂 mà","大 dà","去 qù","是 shì","看 kàn"],color:"#e17055"}
+];
+
+// ========== STATE ==========
+let state = JSON.parse(localStorage.getItem('mcl-state') || 'null') || {
+  srs:{}, // {wordId: {level:0-5, nextReview:timestamp, correct:0, wrong:0}}
+  streak:{count:0, lastDate:null},
+  dailyDone:0,
+  dailyDate:null,
+  settings:{dailyGoal:10, speechRate:0.8, autoplay:false},
+  totalQuizzes:0,
+  totalCorrect:0
+};
+
+function save(){localStorage.setItem('mcl-state',JSON.stringify(state))}
+
+function getSRS(id){
+  if(!state.srs[id]) state.srs[id]={level:0,nextReview:0,correct:0,wrong:0};
+  return state.srs[id];
+}
+
+function updateSRS(id, correct){
+  const s=getSRS(id);
+  if(correct){s.level=Math.min(s.level+1,5);s.correct++;state.totalCorrect++}
+  else{s.level=Math.max(s.level-1,0);s.wrong++}
+  const intervals=[0,60000,300000,86400000,259200000,604800000];
+  s.nextReview=Date.now()+intervals[s.level];
+  state.totalQuizzes++;
+  incrementDaily();
+  save();
+}
+
+function incrementDaily(){
+  const today=new Date().toDateString();
+  if(state.dailyDate!==today){state.dailyDone=0;state.dailyDate=today}
+  state.dailyDone++;
+  updateStreak();
+}
+
+function updateStreak(){
+  const today=new Date().toDateString();
+  if(state.streak.lastDate===today)return;
+  const yesterday=new Date(Date.now()-86400000).toDateString();
+  if(state.streak.lastDate===yesterday||!state.streak.lastDate){state.streak.count++;state.streak.lastDate=today}
+  else{state.streak.count=1;state.streak.lastDate=today}
+}
+
+// ========== SPEECH ==========
+function speak(text,rate){
+  const u=new SpeechSynthesisUtterance(text);
+  u.lang='zh-CN';u.rate=rate||state.settings.speechRate||0.8;
+  speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+
+let recognition=null;
+function startRecognition(onResult){
+  if(!('webkitSpeechRecognition' in window)&&!('SpeechRecognition' in window)){alert('このブラウザは音声認識に対応していません');return null}
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recognition=new SR();recognition.lang='zh-CN';recognition.interimResults=false;
+  recognition.onresult=e=>{const t=e.results[0][0].transcript;onResult(t)};
+  recognition.onerror=e=>onResult(null,e.error);
+  recognition.start();return recognition;
+}
+
+// ========== NAVIGATION ==========
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  document.getElementById('nav-'+id).classList.add('active');
+  if(id==='home')renderHome();
+  if(id==='vocab')renderVocab();
+  if(id==='tone')renderTone();
+  if(id==='quiz')renderQuizMenu();
+  if(id==='settings')renderSettings();
+}
+
+// ========== HOME ==========
+function renderHome(){
+  const today=new Date().toDateString();
+  if(state.dailyDate!==today){state.dailyDone=0;state.dailyDate=today}
+  const goal=state.settings.dailyGoal||10;
+  document.getElementById('streak-num').textContent=state.streak.count;
+  document.getElementById('daily-progress').textContent=state.dailyDone;
+  document.getElementById('daily-target').textContent=goal;
+  document.getElementById('daily-fill').style.width=Math.min(100,state.dailyDone/goal*100)+'%';
+
+  let mastered=0,learning=0;
+  VOCAB.forEach(w=>{const s=getSRS(w.id);if(s.level>=4)mastered++;else if(s.level>0)learning++});
+  document.getElementById('stat-mastered').textContent=mastered;
+  document.getElementById('stat-learning').textContent=learning;
+  document.getElementById('stat-total').textContent=VOCAB.length;
+
+  // Level chart
+  const levels=[0,0,0,0,0,0];
+  VOCAB.forEach(w=>levels[getSRS(w.id).level]++);
+  const labels=['新規','Lv1','Lv2','Lv3','Lv4','習得'];
+  const colors=['var(--text3)','var(--danger)','var(--warning)','var(--accent)','var(--primary-light)','var(--success)'];
+  document.getElementById('level-chart').innerHTML=levels.map((c,i)=>
+    `<div style="display:flex;align-items:center;gap:8px;margin:4px 0;font-size:.8rem">
+      <span style="width:32px;text-align:right;color:var(--text3)">${labels[i]}</span>
+      <div style="flex:1;height:16px;background:var(--surface3);border-radius:4px;overflow:hidden">
+        <div style="height:100%;width:${c/VOCAB.length*100}%;background:${colors[i]};border-radius:4px;transition:.5s"></div>
+      </div>
+      <span style="width:24px;font-size:.75rem;color:var(--text2)">${c}</span>
+    </div>`).join('');
+}
+
+// ========== VOCAB ==========
+let currentCat='all';
+function renderVocab(){
+  const tabs=document.getElementById('cat-tabs');
+  tabs.innerHTML=Object.entries(CATEGORIES).map(([k,v])=>
+    `<button class="cat-tab ${k===currentCat?'active':''}" onclick="currentCat='${k}';renderVocab()">${v.icon} ${v.name}</button>`
+  ).join('');
+  filterVocab();
+
+  // populate quiz cat select
+  const sel=document.getElementById('quiz-cat');
+  sel.innerHTML='<option value="all">全て</option>'+Object.entries(CATEGORIES).filter(([k])=>k!=='all').map(([k,v])=>
+    `<option value="${k}">${v.icon} ${v.name}</option>`).join('');
+}
+
+function filterVocab(){
+  const q=(document.getElementById('search-input').value||'').toLowerCase();
+  let items=VOCAB;
+  if(currentCat!=='all')items=items.filter(w=>w.cat===currentCat);
+  if(q)items=items.filter(w=>w.hz.includes(q)||w.py.toLowerCase().includes(q)||w.jp.includes(q));
+
+  document.getElementById('vocab-list').innerHTML=items.length?items.map(w=>{
+    const s=getSRS(w.id);
+    const dotColor=s.level>=4?'var(--success)':s.level>0?'var(--warning)':'var(--text3)';
+    return`<div class="vocab-item" onclick="showWord(${w.id})">
+      <div class="srs-dot" style="background:${dotColor}"></div>
+      <div class="hanzi">${w.hz}</div>
+      <div class="info"><div class="pinyin">${w.py}</div><div class="jp">${w.jp}</div></div>
+      <button class="speak-btn" onclick="event.stopPropagation();speak('${w.hz}')">🔊</button>
+    </div>`}).join(''):'<div class="empty-state"><div class="icon">🔍</div><p>該当する単語がありません</p></div>';
+}
+
+function showWord(id){
+  const w=VOCAB.find(v=>v.id===id);if(!w)return;
+  const s=getSRS(w.id);
+  const levelNames=['新規','レベル1','レベル2','レベル3','レベル4','習得済み'];
+  document.getElementById('word-modal-content').innerHTML=`
+    <div style="text-align:center;margin-bottom:16px">
+      <div style="font-size:3rem;font-weight:700">${w.hz}</div>
+      <div style="color:var(--accent);font-size:1.1rem;margin:4px 0">${w.py}</div>
+      <div style="color:var(--text2);font-size:1rem">${w.jp}</div>
+      <button class="btn btn-primary btn-sm mt-8" onclick="speak('${w.hz}')">🔊 発音を聞く</button>
+    </div>
+    <div class="divider"></div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:.75rem;color:var(--text3);margin-bottom:4px">例文</div>
+      <div style="font-size:1rem;margin-bottom:4px">${w.ex}</div>
+      <div style="color:var(--accent);font-size:.85rem">${w.expy}</div>
+      <div style="color:var(--text2);font-size:.85rem">${w.exjp}</div>
+      <button class="btn btn-secondary btn-sm mt-8" onclick="speak('${w.ex}')">🔊 例文を聞く</button>
+    </div>
+    <div class="divider"></div>
+    <div style="display:flex;justify-content:space-between;align-items:center;font-size:.85rem">
+      <span>レベル: ${levelNames[s.level]}</span>
+      <span style="color:var(--text3)">正解${s.correct} / 不正解${s.wrong}</span>
+    </div>
+    <button class="btn btn-secondary btn-full mt-16" onclick="closeModal()">閉じる</button>
+  `;
+  document.getElementById('word-modal').classList.add('active');
+  if(state.settings.autoplay)speak(w.hz);
+}
+
+function closeModal(){document.getElementById('word-modal').classList.remove('active')}
+document.getElementById('word-modal').addEventListener('click',e=>{if(e.target.classList.contains('modal-overlay'))closeModal()});
+
+// ========== QUIZ ==========
+let quiz={type:null,items:[],idx:0,score:0,answered:false};
+
+function renderQuizMenu(){
+  document.getElementById('quiz-menu').style.display='block';
+  document.getElementById('quiz-area').style.display='none';
+}
+
+function getQuizWords(count,cat){
+  let pool=cat==='all'?[...VOCAB]:VOCAB.filter(w=>w.cat===cat);
+  const useSRS=document.getElementById('quiz-srs')?.checked;
+  if(useSRS){
+    pool.sort((a,b)=>{
+      const sa=getSRS(a.id),sb=getSRS(b.id);
+      const na=sa.nextReview<=Date.now()?0:1, nb=sb.nextReview<=Date.now()?0:1;
+      return na-nb||sa.level-sb.level;
+    });
+  } else {
+    pool.sort(()=>Math.random()-.5);
+  }
+  return pool.slice(0,count);
+}
+
+function startQuiz(type){
+  const count=parseInt(document.getElementById('quiz-count')?.value)||10;
+  const cat=document.getElementById('quiz-cat')?.value||'all';
+  quiz={type,items:getQuizWords(count,cat),idx:0,score:0,answered:false};
+  document.getElementById('quiz-menu').style.display='none';
+  document.getElementById('quiz-area').style.display='block';
+  renderQuizQuestion();
+}
+
+function startQuickQuiz(){
+  showPage('quiz');
+  quiz={type:'translation',items:getQuizWords(10,'all'),idx:0,score:0,answered:false};
+  document.getElementById('quiz-menu').style.display='none';
+  document.getElementById('quiz-area').style.display='block';
+  renderQuizQuestion();
+}
+
+function startSpeaking(){
+  showPage('quiz');
+  quiz={type:'speaking',items:getQuizWords(10,'all'),idx:0,score:0,answered:false};
+  document.getElementById('quiz-menu').style.display='none';
+  document.getElementById('quiz-area').style.display='block';
+  renderQuizQuestion();
+}
+
+function renderQuizQuestion(){
+  if(quiz.idx>=quiz.items.length){renderQuizEnd();return}
+  const w=quiz.items[quiz.idx];
+  const area=document.getElementById('quiz-area');
+  quiz.answered=false;
+  const prog=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;font-size:.8rem;color:var(--text3)">
+    <span>${quiz.idx+1}/${quiz.items.length}</span><span>正解: ${quiz.score}</span></div>
+    <div class="progress mb-16"><div class="fill" style="width:${quiz.idx/quiz.items.length*100}%"></div></div>`;
+
+  if(quiz.type==='listening'){
+    const opts=getOptions(w,4);
+    area.innerHTML=prog+`
+      <div class="quiz-question"><div class="big">👂</div><div class="hint">音声を聞いて正しい答えを選んでください</div>
+        <button class="btn btn-primary mt-8" onclick="speak('${w.hz}')">🔊 もう一度聞く</button></div>
+      <div class="quiz-options" id="q-opts">${opts.map((o,i)=>
+        `<button class="quiz-opt" onclick="answerOpt(${i},${o.id===w.id})" data-id="${o.id}">${o.hz} (${o.jp})</button>`).join('')}</div>
+      <div id="q-result"></div>`;
+    speak(w.hz);
+  } else if(quiz.type==='pinyin'){
+    area.innerHTML=prog+`
+      <div class="quiz-question"><div class="big">${w.hz}</div><div class="hint">ピンインを入力してください</div></div>
+      <input class="quiz-input" id="pinyin-input" placeholder="ピンインを入力..." autocomplete="off" onkeydown="if(event.key==='Enter')checkPinyin()">
+      <button class="btn btn-primary btn-full mt-8" onclick="checkPinyin()">回答する</button>
+      <div id="q-result"></div>`;
+    setTimeout(()=>document.getElementById('pinyin-input')?.focus(),100);
+  } else if(quiz.type==='translation'){
+    const opts=getOptions(w,4);
+    area.innerHTML=prog+`
+      <div class="quiz-question"><div class="big" style="font-size:1.3rem">${w.jp}</div><div class="hint">正しい中国語を選んでください</div></div>
+      <div class="quiz-options" id="q-opts">${opts.map((o,i)=>
+        `<button class="quiz-opt" onclick="answerOpt(${i},${o.id===w.id})" data-id="${o.id}">${o.hz}<span style="color:var(--accent);margin-left:8px;font-size:.85rem">${o.py}</span></button>`).join('')}</div>
+      <div id="q-result"></div>`;
+  } else if(quiz.type==='speaking'){
+    area.innerHTML=prog+`
+      <div class="quiz-question"><div class="big">${w.hz}</div><div style="color:var(--accent)">${w.py}</div><div class="hint">${w.jp}</div>
+        <button class="btn btn-secondary btn-sm mt-8" onclick="speak('${w.hz}')">🔊 お手本</button></div>
+      <button class="mic-btn" id="mic-btn" onclick="toggleMic()">🎤</button>
+      <div class="speech-result" id="speech-out">マイクボタンを押して発音してください</div>
+      <div id="q-result"></div>
+      <button class="btn btn-secondary btn-full mt-8" id="speak-next" style="display:none" onclick="quiz.idx++;renderQuizQuestion()">次へ →</button>`;
+  }
+}
+
+function getOptions(correct,count){
+  const pool=VOCAB.filter(w=>w.cat===correct.cat&&w.id!==correct.id);
+  pool.sort(()=>Math.random()-.5);
+  const opts=pool.slice(0,count-1);
+  opts.push(correct);
+  opts.sort(()=>Math.random()-.5);
+  return opts;
+}
+
+function answerOpt(idx,isCorrect){
+  if(quiz.answered)return;quiz.answered=true;
+  const btns=document.querySelectorAll('#q-opts .quiz-opt');
+  btns.forEach(b=>b.disabled=true);
+  btns[idx].classList.add(isCorrect?'correct':'wrong');
+  if(!isCorrect)btns.forEach(b=>{if(b.dataset.id==quiz.items[quiz.idx].id)b.classList.add('correct')});
+  if(isCorrect)quiz.score++;
+  const w=quiz.items[quiz.idx];
+  updateSRS(w.id,isCorrect);
+  const res=document.getElementById('q-result');
+  res.innerHTML=`<div class="quiz-result ${isCorrect?'ok':'ng'}">${isCorrect?'✅ 正解！':'❌ 不正解… 正解: '+w.hz+' ('+w.py+')'}</div>`;
+  setTimeout(()=>{quiz.idx++;renderQuizQuestion()},1500);
+}
+
+function checkPinyin(){
+  if(quiz.answered)return;quiz.answered=true;
+  const input=document.getElementById('pinyin-input').value.trim().toLowerCase();
+  const w=quiz.items[quiz.idx];
+  const correct=input===w.py.toLowerCase().replace(/\s/g,'') || input===w.py.toLowerCase();
+  if(correct)quiz.score++;
+  updateSRS(w.id,correct);
+  document.getElementById('q-result').innerHTML=`<div class="quiz-result ${correct?'ok':'ng'}">${correct?'✅ 正解！':'❌ 正解: '+w.py}</div>`;
+  setTimeout(()=>{quiz.idx++;renderQuizQuestion()},1500);
+}
+
+let micListening=false;
+function toggleMic(){
+  const btn=document.getElementById('mic-btn');
+  if(micListening){recognition?.stop();micListening=false;btn.classList.remove('listening');return}
+  micListening=true;btn.classList.add('listening');
+  document.getElementById('speech-out').textContent='聞いています...';
+  startRecognition((text,err)=>{
+    micListening=false;btn.classList.remove('listening');
+    if(err||!text){document.getElementById('speech-out').textContent='認識できませんでした。もう一度お試しください。';return}
+    const w=quiz.items[quiz.idx];
+    document.getElementById('speech-out').innerHTML=`あなたの発音: <strong>${text}</strong>`;
+    const match=text.replace(/\s/g,'')===w.hz.replace(/\s/g,'');
+    if(match){quiz.score++;updateSRS(w.id,true)}else{updateSRS(w.id,false)}
+    document.getElementById('q-result').innerHTML=`<div class="quiz-result ${match?'ok':'ng'}">${match?'✅ 完璧！':'⚠️ もう一度練習しましょう (正解: '+w.hz+')'}</div>`;
+    document.getElementById('speak-next').style.display='block';
+  });
+}
+
+function renderQuizEnd(){
+  const pct=Math.round(quiz.score/quiz.items.length*100);
+  document.getElementById('quiz-area').innerHTML=`
+    <div class="quiz-score">
+      <div class="big">${pct}%</div>
+      <div>${quiz.score}/${quiz.items.length} 正解</div>
+      <div style="margin:16px 0;font-size:2rem">${pct>=80?'🎉 すばらしい！':pct>=50?'👍 いい調子！':'💪 頑張りましょう！'}</div>
+      <div class="btn-group" style="justify-content:center">
+        <button class="btn btn-primary" onclick="renderQuizMenu()">メニューに戻る</button>
+        <button class="btn btn-secondary" onclick="quiz.idx=0;quiz.score=0;quiz.items.sort(()=>Math.random()-.5);renderQuizQuestion()">もう一度</button>
+      </div>
+    </div>`;
+}
+
+// ========== TONE ==========
+function renderTone(){
+  document.getElementById('tone-content').innerHTML=TONES.map(t=>`
+    <div class="tone-card">
+      <div class="tone-visual" style="color:${t.color}">${t.visual}</div>
+      <div class="tone-char" style="color:${t.color}">${t.mark}</div>
+      <div class="tone-name">${t.name}</div>
+      <div class="tone-desc">${t.desc}</div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0">
+        ${t.chars.map(c=>{const[hz]=c.split(' ');return`<button class="btn btn-secondary btn-sm" onclick="speak('${hz}',0.6)">${c}</button>`}).join('')}
+      </div>
+      <button class="btn btn-accent btn-sm" onclick="practiceTone(${t.num})">🎤 発音練習</button>
+      <div id="tone-result-${t.num}" style="margin-top:8px"></div>
+    </div>`).join('');
+}
+
+function practiceTone(num){
+  const t=TONES[num-1];
+  const hz=t.chars[0].split(' ')[0];
+  const el=document.getElementById('tone-result-'+num);
+  el.innerHTML='<div style="color:var(--text3)">聞いています...</div>';
+  startRecognition((text,err)=>{
+    if(err||!text){el.innerHTML='<div style="color:var(--danger)">認識できませんでした</div>';return}
+    el.innerHTML=`<div style="color:var(--accent)">あなたの発音: <strong>${text}</strong></div>`;
+  });
+}
+
+// ========== SETTINGS ==========
+function renderSettings(){
+  document.getElementById('set-daily-goal').value=state.settings.dailyGoal||10;
+  document.getElementById('set-speech-rate').value=state.settings.speechRate||0.8;
+  document.getElementById('set-autoplay').checked=state.settings.autoplay||false;
+
+  const acc=state.totalQuizzes?Math.round(state.totalCorrect/state.totalQuizzes*100):0;
+  document.getElementById('stats-detail').innerHTML=`
+    <div class="stat-row">
+      <div class="stat"><div class="num">${state.totalQuizzes}</div><div class="lbl">総回答数</div></div>
+      <div class="stat"><div class="num">${acc}%</div><div class="lbl">正答率</div></div>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="num">🔥 ${state.streak.count}</div><div class="lbl">連続日数</div></div>
+      <div class="stat"><div class="num">${state.dailyDone}</div><div class="lbl">今日の学習</div></div>
+    </div>`;
+}
+
+function saveSetting(key,val){
+  if(key==='dailyGoal')state.settings.dailyGoal=parseInt(val)||10;
+  if(key==='speechRate')state.settings.speechRate=parseFloat(val)||0.8;
+  if(key==='autoplay')state.settings.autoplay=!!val;
+  save();
+}
+
+// ========== INIT ==========
+renderHome();
+renderVocab();
+</script>
+</body>
+</html>
